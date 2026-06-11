@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist de Documentos | SuporteADV</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0d0d0d; color: #e0e0e0; padding: 24px 16px; }
+  .container { max-width: 760px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid #222; }
+  h1 { font-size: 1.5rem; color: #008080; margin-bottom: 6px; }
+  .subtitle { font-size: 0.88rem; color: #888; line-height: 1.5; }
+  .brand { font-size: 0.78rem; margin-top: 8px; color: #555; }
+  .brand span.s { color: #8B00FF; font-weight: 700; }
+  .brand span.a { color: #008080; font-weight: 700; }
+
+  .card { background: #111; border-radius: 10px; border: 1px solid #222; border-left: 3px solid #8B00FF; padding: 20px 22px; margin-bottom: 14px; }
+  .card-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #008080; font-weight: 700; margin-bottom: 16px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+  .field.full { grid-column: 1 / -1; }
+  .field label { display: block; font-size: 0.78rem; color: #888; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .field input, .field select {
+    width: 100%; padding: 9px 11px; border: 1.5px solid #333; border-radius: 6px;
+    font-size: 0.92rem; color: #fff; background: #1a1a1a; transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: #008080; box-shadow: 0 0 0 2px rgba(0,128,128,0.2); }
+  .field select option { background: #1a1a1a; }
+
+  /* Barra de progresso */
+  .prog-wrap { background: #1a1a1a; border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+  .prog-info { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.82rem; }
+  .prog-info .pi-label { color: #888; }
+  .prog-info .pi-val { color: #008080; font-weight: 700; font-family: 'Courier New', monospace; }
+  .prog-bg { background: #333; border-radius: 6px; height: 14px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 6px; transition: width 0.3s; background: #008080; }
+  .prog-fill.completo { background: #00ff00; }
+
+  /* Itens do checklist */
+  .checklist-secao { margin-bottom: 16px; }
+  .cs-titulo { font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: #008080; margin-bottom: 8px; padding: 4px 10px; background: #0a1a1a; border-radius: 4px; display: inline-block; }
+  .cs-items { display: flex; flex-direction: column; gap: 6px; }
+
+  .check-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #1a1a1a; border-radius: 8px; border: 1.5px solid #222; cursor: pointer; transition: all 0.15s; user-select: none; }
+  .check-item:hover { border-color: #333; background: #1e1e1e; }
+  .check-item.marcado { background: #0a1a0a; border-color: #1a4a1a; }
+  .check-item.pendente { background: #1a0a0a; border-color: #3a1a1a; }
+  .check-item.na { background: #1a1a0a; border-color: #3a3a1a; opacity: 0.7; }
+
+  .ci-check { width: 22px; height: 22px; border: 2px solid #444; border-radius: 5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.9rem; transition: all 0.15s; }
+  .check-item.marcado .ci-check { background: #00ff00; border-color: #00ff00; color: #000; }
+  .check-item.pendente .ci-check { background: #ff4444; border-color: #ff4444; color: #fff; }
+  .check-item.na .ci-check { background: #555; border-color: #555; color: #fff; }
+
+  .ci-info { flex: 1; }
+  .ci-nome { font-size: 0.88rem; color: #ccc; font-weight: 500; }
+  .check-item.marcado .ci-nome { color: #00ff00; }
+  .check-item.pendente .ci-nome { color: #ff8888; }
+  .ci-obs { font-size: 0.72rem; color: #444; margin-top: 2px; }
+
+  .ci-tag { font-size: 0.62rem; font-weight: 700; padding: 2px 7px; border-radius: 10px; flex-shrink: 0; }
+  .ci-tag.obrig { background: #1a1a3a; color: #8B00FF; }
+  .ci-tag.opc { background: #1a1a1a; color: #555; }
+
+  .status-cycle { font-size: 0.7rem; color: #555; margin-top: 2px; }
+
+  /* Botões */
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  button.gerar { background: #008080; color: #fff; border: none; padding: 9px 20px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-transform: uppercase; }
+  button.gerar:hover { background: #006666; }
+  button.resetar { background: transparent; color: #555; border: 1.5px solid #333; padding: 9px 16px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-transform: uppercase; }
+  button.resetar:hover { border-color: #555; color: #888; }
+  button.imprimir { background: #8B00FF; color: #fff; border: none; padding: 9px 16px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-transform: uppercase; }
+  button.add-custom { background: transparent; color: #008080; border: 1.5px dashed #008080; padding: 7px 14px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-transform: uppercase; width: 100%; margin-top: 8px; }
+  button.add-custom:hover { background: #0a1a1a; }
+
+  /* Ficha impressa */
+  .print-wrap { display: none; }
+  @media print {
+    body { background: #fff; color: #000; padding: 0; }
+    .card, .header, .btn-row, .prog-wrap { display: none !important; }
+    .print-wrap { display: block !important; }
+    .check-item { background: #fff !important; border: 1px solid #ccc !important; }
+    .ci-nome { color: #000 !important; }
+  }
+
+  .erro { background: #1a0a0a; border: 1px solid #4a1a1a; border-radius: 8px; padding: 14px 16px; color: #ff6666; font-size: 0.88rem; margin-top: 14px; display: none; }
+  .erro.visible { display: block; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Checklist de Documentos</h1>
+    <p class="subtitle">Listas de documentos por tipo de ação. Marque o que foi recebido e gere o checklist para imprimir ou enviar ao cliente.</p>
+    <p class="brand"><span class="s">suporte</span><span class="a">ADV</span>.br — Ferramentas para Advogados</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Configuração</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Tipo de ação / área</label>
+        <select id="tipoAcao" onchange="carregarChecklist()">
+          <option value="trabalhista">Reclamação Trabalhista</option>
+          <option value="previdenciario">Benefício Previdenciário (INSS)</option>
+          <option value="divorcio">Divórcio / Separação</option>
+          <option value="inventario">Inventário e Partilha</option>
+          <option value="indenizacao">Ação de Indenização (Cível)</option>
+          <option value="cobranca">Ação de Cobrança / Monitória</option>
+          <option value="locacao">Ação de Despejo / Locação</option>
+          <option value="criminal">Defesa Criminal</option>
+          <option value="consumidor">Direito do Consumidor (CDC)</option>
+          <option value="usucapiao">Usucapião</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Nome do cliente</label>
+        <input type="text" id="cliNome" placeholder="Para identificar o checklist">
+      </div>
+    </div>
+  </div>
+
+  <!-- Progresso -->
+  <div class="prog-wrap" id="prog-wrap">
+    <div class="prog-info">
+      <span class="pi-label" id="prog-label">0 de 0 documentos recebidos</span>
+      <span class="pi-val" id="prog-pct">0%</span>
+    </div>
+    <div class="prog-bg"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- Checklist -->
+  <div class="card">
+    <div class="card-label" id="checklist-titulo">Lista de Documentos</div>
+    <div id="checklist-container"></div>
+    <button class="add-custom" onclick="addCustom()">+ Adicionar documento personalizado</button>
+  </div>
+
+  <div class="btn-row">
+    <button class="gerar" onclick="gerarRelatorio()">📋 Ver resumo</button>
+    <button class="resetar" onclick="resetar()">↺ Resetar</button>
+    <button class="imprimir" onclick="window.print()">🖨️ Imprimir checklist</button>
+  </div>
+
+  <!-- Resumo -->
+  <div class="card" id="resumo-card" style="display:none">
+    <div class="card-label">Resumo do Checklist</div>
+    <div id="resumo-conteudo"></div>
+  </div>
+
+</div>
+
+<script>
+const listas = {
+  trabalhista: {
+    nome: 'Reclamação Trabalhista',
+    secoes: [
+      { titulo: 'Documentos Pessoais', itens: [
+        { nome:'RG e CPF (frente e verso)', obrig:true },
+        { nome:'Carteira de Trabalho (CTPS) — todas as páginas preenchidas', obrig:true },
+        { nome:'Comprovante de residência (últimos 90 dias)', obrig:true },
+        { nome:'PIS/PASEP', obrig:true },
+        { nome:'Extrato do FGTS (Caixa Econômica)', obrig:true },
+      ]},
+      { titulo: 'Documentos da Relação de Trabalho', itens: [
+        { nome:'Contrato de trabalho (se houver)', obrig:false },
+        { nome:'Holerites / Contracheques (últimos 3 meses e rescisão)', obrig:true },
+        { nome:'Termo de rescisão (TRCT)', obrig:true },
+        { nome:'Aviso prévio (trabalhado ou indenizado)', obrig:false },
+        { nome:'Comunicado de dispensa / carta de demissão', obrig:false },
+        { nome:'Registros de ponto (se disponível)', obrig:false },
+        { nome:'Exames médicos admissional e demissional', obrig:false },
+        { nome:'Comprovante de depósitos do FGTS', obrig:false },
+      ]},
+      { titulo: 'Outros', itens: [
+        { nome:'Comprovante de seguro-desemprego (se solicitado)', obrig:false },
+        { nome:'E-mails ou mensagens relevantes (printscreen)', obrig:false },
+        { nome:'Testemunhas indicadas (nome e contato)', obrig:false },
+      ]},
+    ]
+  },
+  previdenciario: {
+    nome: 'Benefício Previdenciário (INSS)',
+    secoes: [
+      { titulo: 'Documentos Pessoais', itens: [
+        { nome:'RG e CPF', obrig:true },
+        { nome:'Comprovante de residência', obrig:true },
+        { nome:'Certidão de nascimento ou casamento', obrig:true },
+      ]},
+      { titulo: 'Documentos Previdenciários', itens: [
+        { nome:'Carteira de Trabalho (todas as páginas)', obrig:true },
+        { nome:'Extrato do CNIS (Cadastro Nacional de Informações Sociais)', obrig:true },
+        { nome:'Carta de indeferimento do INSS (se houver)', obrig:false },
+        { nome:'PPP — Perfil Profissiográfico Previdenciário (se acidente)', obrig:false },
+        { nome:'CAT — Comunicação de Acidente de Trabalho', obrig:false },
+      ]},
+      { titulo: 'Documentos Médicos', itens: [
+        { nome:'Laudos médicos com CID', obrig:true },
+        { nome:'Exames complementares (RX, ressonância, laboratoriais)', obrig:true },
+        { nome:'Relatório médico atualizado (últimos 30 dias)', obrig:true },
+        { nome:'Receituários e histórico de tratamento', obrig:false },
+        { nome:'Declaração de incapacidade (médico assistente)', obrig:false },
+      ]},
+    ]
+  },
+  divorcio: {
+    nome: 'Divórcio / Separação',
+    secoes: [
+      { titulo: 'Documentos das Partes', itens: [
+        { nome:'RG e CPF de ambos os cônjuges', obrig:true },
+        { nome:'Certidão de casamento atualizada (até 90 dias)', obrig:true },
+        { nome:'Comprovante de residência de ambos', obrig:true },
+      ]},
+      { titulo: 'Documentos dos Filhos (se houver)', itens: [
+        { nome:'RG e CPF dos filhos menores', obrig:false },
+        { nome:'Certidão de nascimento dos filhos', obrig:false },
+        { nome:'Comprovante escolar dos filhos', obrig:false },
+        { nome:'Comprovante de renda dos responsáveis', obrig:false },
+      ]},
+      { titulo: 'Patrimônio', itens: [
+        { nome:'Escritura / matrícula de imóveis', obrig:false },
+        { nome:'Documentos de veículos (CRLV)', obrig:false },
+        { nome:'Extratos bancários', obrig:false },
+        { nome:'IRPF — declaração dos últimos 3 anos', obrig:false },
+        { nome:'Holerites / comprovantes de renda', obrig:false },
+      ]},
+    ]
+  },
+  inventario: {
+    nome: 'Inventário e Partilha',
+    secoes: [
+      { titulo: 'Documentos do Falecido', itens: [
+        { nome:'Certidão de óbito', obrig:true },
+        { nome:'RG e CPF do falecido', obrig:true },
+        { nome:'Certidão de casamento / nascimento do falecido', obrig:true },
+        { nome:'Testamento (se houver)', obrig:false },
+      ]},
+      { titulo: 'Documentos dos Herdeiros', itens: [
+        { nome:'RG e CPF de todos os herdeiros', obrig:true },
+        { nome:'Comprovante de residência dos herdeiros', obrig:true },
+        { nome:'Certidão de nascimento / casamento dos herdeiros', obrig:true },
+      ]},
+      { titulo: 'Patrimônio do Espólio', itens: [
+        { nome:'Matrícula atualizada dos imóveis (CRI)', obrig:true },
+        { nome:'CRLV dos veículos', obrig:false },
+        { nome:'Extratos bancários do falecido', obrig:false },
+        { nome:'IRPF — declarações dos últimos 5 anos', obrig:false },
+        { nome:'Certidão negativa de débitos (RFB/Estadual/Municipal)', obrig:false },
+        { nome:'Documentos de investimentos / ações', obrig:false },
+      ]},
+    ]
+  },
+  indenizacao: {
+    nome: 'Ação de Indenização (Cível)',
+    secoes: [
+      { titulo: 'Documentos Pessoais', itens: [
+        { nome:'RG e CPF', obrig:true },
+        { nome:'Comprovante de residência', obrig:true },
+      ]},
+      { titulo: 'Prova do Dano', itens: [
+        { nome:'Fotos/vídeos do dano', obrig:false },
+        { nome:'Boletim de ocorrência (se houver)', obrig:false },
+        { nome:'Laudos médicos (lesão corporal)', obrig:false },
+        { nome:'Notas fiscais / orçamentos de reparo', obrig:false },
+        { nome:'Prints de conversas / e-mails', obrig:false },
+        { nome:'Testemunhas (nome, CPF e contato)', obrig:false },
+      ]},
+      { titulo: 'Dados do Réu', itens: [
+        { nome:'Nome e CPF/CNPJ do réu', obrig:true },
+        { nome:'Endereço do réu para citação', obrig:true },
+      ]},
+    ]
+  },
+  cobranca: {
+    nome: 'Ação de Cobrança / Monitória',
+    secoes: [
+      { titulo: 'Documentos Pessoais', itens: [
+        { nome:'RG e CPF do credor', obrig:true },
+        { nome:'Comprovante de residência', obrig:true },
+      ]},
+      { titulo: 'Título / Prova da Dívida', itens: [
+        { nome:'Contrato original assinado', obrig:true },
+        { nome:'Cheque(s) devolvido(s)', obrig:false },
+        { nome:'Nota promissória', obrig:false },
+        { nome:'Duplicata mercantil', obrig:false },
+        { nome:'Notas fiscais / recibos de entrega', obrig:false },
+        { nome:'Extratos com comprovante de empréstimo', obrig:false },
+        { nome:'Notificação extrajudicial enviada ao devedor', obrig:false },
+      ]},
+    ]
+  },
+  locacao: {
+    nome: 'Ação de Despejo / Locação',
+    secoes: [
+      { titulo: 'Documentos Pessoais', itens: [
+        { nome:'RG e CPF do locador', obrig:true },
+        { nome:'Comprovante de residência do locador', obrig:true },
+      ]},
+      { titulo: 'Documentos do Imóvel', itens: [
+        { nome:'Contrato de locação assinado', obrig:true },
+        { nome:'Matrícula atualizada do imóvel (CRI)', obrig:true },
+        { nome:'Comprovantes de IPTU', obrig:false },
+        { nome:'Notificação extrajudicial ao locatário', obrig:false },
+        { nome:'Comprovantes de aluguel em atraso', obrig:true },
+        { nome:'Laudo de vistoria de entrada (se houver)', obrig:false },
+      ]},
+    ]
+  },
+  criminal: {
+    nome: 'Defesa Criminal',
+    secoes: [
+      { titulo: 'Documentos Pessoais', itens: [
+        { nome:'RG e CPF', obrig:true },
+        { nome:'Comprovante de residência', obrig:true },
+        { nome:'Comprovante de renda / emprego', obrig:false },
+        { nome:'Comprovante de endereço fixo', obrig:false },
+        { nome:'Antecedentes criminais (certidão)', obrig:false },
+      ]},
+      { titulo: 'Documentos do Processo', itens: [
+        { nome:'Boletim de ocorrência (cópia)', obrig:false },
+        { nome:'Cópia do auto de prisão em flagrante (se preso)', obrig:false },
+        { nome:'Intimação / notificação judicial', obrig:false },
+        { nome:'Documentos que comprovem álibi', obrig:false },
+        { nome:'Testemunhas de defesa (nome, CPF, contato)', obrig:false },
+      ]},
+    ]
+  },
+  consumidor: {
+    nome: 'Direito do Consumidor (CDC)',
+    secoes: [
+      { titulo: 'Documentos Pessoais', itens: [
+        { nome:'RG e CPF', obrig:true },
+        { nome:'Comprovante de residência', obrig:true },
+      ]},
+      { titulo: 'Prova da Relação de Consumo', itens: [
+        { nome:'Nota fiscal / cupom de compra', obrig:true },
+        { nome:'Contrato de prestação de serviços', obrig:false },
+        { nome:'Boletos / comprovantes de pagamento', obrig:true },
+        { nome:'Prints de conversas (WhatsApp, e-mail)', obrig:false },
+        { nome:'Protocolo de reclamação (SAC/Procon)', obrig:false },
+        { nome:'Fotos do produto com defeito', obrig:false },
+        { nome:'Laudo técnico de defeito (se houver)', obrig:false },
+        { nome:'Print da negativação (SPC/SERASA)', obrig:false },
+      ]},
+    ]
+  },
+  usucapiao: {
+    nome: 'Usucapião',
+    secoes: [
+      { titulo: 'Documentos Pessoais', itens: [
+        { nome:'RG e CPF do requerente e cônjuge', obrig:true },
+        { nome:'Certidão de casamento (se casado)', obrig:false },
+        { nome:'Comprovante de residência', obrig:true },
+      ]},
+      { titulo: 'Documentos do Imóvel', itens: [
+        { nome:'Matrícula ou transcrição do imóvel (CRI)', obrig:true },
+        { nome:'Planta e memorial descritivo (CREA/CAU)', obrig:true },
+        { nome:'ART ou RRT do profissional responsável', obrig:true },
+        { nome:'IPTU (carnê dos últimos 5 anos)', obrig:false },
+        { nome:'Certidão negativa de ônus (CRI)', obrig:false },
+      ]},
+      { titulo: 'Prova da Posse', itens: [
+        { nome:'Contas de água, luz, gás no nome do requerente', obrig:true },
+        { nome:'Declaração de vizinhos (ata notarial / prova testemunhal)', obrig:false },
+        { nome:'Notas fiscais de reformas / benfeitorias', obrig:false },
+        { nome:'Fotos do imóvel com data', obrig:false },
+      ]},
+    ]
+  },
+};
+
+let estadoItens = {};
+let customItens = [];
+let tipoAtual = '';
+
+function carregarChecklist() {
+  tipoAtual = document.getElementById('tipoAcao').value;
+  estadoItens = {};
+  customItens = [];
+  renderChecklist();
+}
+
+function renderChecklist() {
+  const lista = listas[tipoAtual];
+  if (!lista) return;
+
+  document.getElementById('checklist-titulo').textContent = `📋 ${lista.nome}`;
+  const container = document.getElementById('checklist-container');
+  container.innerHTML = '';
+
+  lista.secoes.forEach((sec, si) => {
+    const div = document.createElement('div');
+    div.className = 'checklist-secao';
+    div.innerHTML = `<div class="cs-titulo">${sec.titulo}</div><div class="cs-items" id="sec-${si}"></div>`;
+    container.appendChild(div);
+
+    sec.itens.forEach((item, ii) => {
+      const key = `${si}_${ii}`;
+      if (!estadoItens[key]) estadoItens[key] = 'neutro';
+      appendItem(document.getElementById(`sec-${si}`), key, item.nome, item.obrig, item.obs);
+    });
+  });
+
+  // Customizados
+  if (customItens.length > 0) {
+    const div = document.createElement('div');
+    div.className = 'checklist-secao';
+    div.innerHTML = `<div class="cs-titulo">Documentos Adicionais</div><div class="cs-items" id="sec-custom"></div>`;
+    container.appendChild(div);
+    customItens.forEach((item, i) => {
+      const key = `custom_${i}`;
+      if (!estadoItens[key]) estadoItens[key] = 'neutro';
+      appendItem(document.getElementById('sec-custom'), key, item, false);
+    });
+  }
+
+  atualizarProgresso();
+}
+
+function appendItem(container, key, nome, obrig, obs='') {
+  const estado = estadoItens[key] || 'neutro';
+  const icons = { neutro:'', marcado:'✓', pendente:'✗', na:'—' };
+  const cls = estado === 'neutro' ? '' : ` ${estado}`;
+  const div = document.createElement('div');
+  div.className = `check-item${cls}`;
+  div.id = `item-${key}`;
+  div.onclick = () => ciclarEstado(key);
+  div.innerHTML = `
+    <div class="ci-check">${icons[estado]}</div>
+    <div class="ci-info">
+      <div class="ci-nome">${nome}</div>
+      ${obs ? `<div class="ci-obs">${obs}</div>` : ''}
+      <div class="status-cycle">Clique para: ✓ Recebido → ✗ Pendente → — N/A</div>
+    </div>
+    <span class="ci-tag ${obrig ? 'obrig' : 'opc'}">${obrig ? 'Obrigatório' : 'Opcional'}</span>`;
+  container.appendChild(div);
+}
+
+function ciclarEstado(key) {
+  const ciclo = { neutro:'marcado', marcado:'pendente', pendente:'na', na:'neutro' };
+  estadoItens[key] = ciclo[estadoItens[key] || 'neutro'];
+  const el = document.getElementById(`item-${key}`);
+  if (!el) return;
+  const icons = { neutro:'', marcado:'✓', pendente:'✗', na:'—' };
+  const estado = estadoItens[key];
+  el.className = `check-item${estado !== 'neutro' ? ' ' + estado : ''}`;
+  el.querySelector('.ci-check').textContent = icons[estado];
+  atualizarProgresso();
+}
+
+function atualizarProgresso() {
+  const vals = Object.values(estadoItens);
+  const total = vals.length;
+  const marcados = vals.filter(v => v === 'marcado').length;
+  const pendentes = vals.filter(v => v === 'pendente').length;
+  const pct = total > 0 ? Math.round(marcados / total * 100) : 0;
+
+  document.getElementById('prog-label').textContent = `${marcados} de ${total} documentos recebidos${pendentes > 0 ? ` | ${pendentes} pendentes` : ''}`;
+  document.getElementById('prog-pct').textContent = pct + '%';
+  const fill = document.getElementById('prog-fill');
+  fill.style.width = pct + '%';
+  fill.className = `prog-fill${pct === 100 ? ' completo' : ''}`;
+}
+
+function addCustom() {
+  const nome = prompt('Nome do documento personalizado:');
+  if (!nome || !nome.trim()) return;
+  customItens.push(nome.trim());
+  renderChecklist();
+}
+
+function resetar() {
+  estadoItens = {};
+  customItens = [];
+  renderChecklist();
+  document.getElementById('resumo-card').style.display = 'none';
+}
+
+function gerarRelatorio() {
+  const lista = listas[tipoAtual];
+  const cliNome = document.getElementById('cliNome').value.trim();
+  const vals = Object.entries(estadoItens);
+  const marcados = [], pendentes = [], naItems = [];
+
+  // Mapeia keys para nomes
+  const nomeMap = {};
+  lista.secoes.forEach((sec, si) => {
+    sec.itens.forEach((item, ii) => { nomeMap[`${si}_${ii}`] = item.nome; });
+  });
+  customItens.forEach((item, i) => { nomeMap[`custom_${i}`] = item; });
+
+  vals.forEach(([k, v]) => {
+    const nome = nomeMap[k] || k;
+    if (v === 'marcado') marcados.push(nome);
+    else if (v === 'pendente') pendentes.push(nome);
+    else if (v === 'na') naItems.push(nome);
+  });
+
+  const card = document.getElementById('resumo-card');
+  const div = document.getElementById('resumo-conteudo');
+  const pct = vals.length > 0 ? Math.round(marcados.length / vals.length * 100) : 0;
+
+  div.innerHTML = `
+    <p style="font-size:0.85rem;color:#888;margin-bottom:12px">
+      ${cliNome ? `<b style="color:#ccc">${cliNome}</b> — ` : ''}${lista.nome} | ${new Date().toLocaleDateString('pt-BR')}
+    </p>
+    ${marcados.length > 0 ? `<p style="color:#00ff00;font-weight:700;font-size:0.78rem;text-transform:uppercase;margin-bottom:6px">✅ Recebidos (${marcados.length})</p>
+    <ul style="margin:0 0 12px 20px;font-size:0.82rem;color:#ccc">${marcados.map(m=>`<li>${m}</li>`).join('')}</ul>` : ''}
+    ${pendentes.length > 0 ? `<p style="color:#ff4444;font-weight:700;font-size:0.78rem;text-transform:uppercase;margin-bottom:6px">❌ Pendentes (${pendentes.length})</p>
+    <ul style="margin:0 0 12px 20px;font-size:0.82rem;color:#ff8888">${pendentes.map(m=>`<li>${m}</li>`).join('')}</ul>` : ''}
+    ${naItems.length > 0 ? `<p style="color:#555;font-weight:700;font-size:0.78rem;text-transform:uppercase;margin-bottom:6px">— Não aplicável (${naItems.length})</p>
+    <ul style="margin:0 0 12px 20px;font-size:0.82rem;color:#555">${naItems.map(m=>`<li>${m}</li>`).join('')}</ul>` : ''}
+    <p style="font-size:0.82rem;color:#008080;font-weight:700;margin-top:8px">Progresso: ${pct}% (${marcados.length}/${vals.length})</p>`;
+
+  card.style.display = '';
+  card.scrollIntoView({ behavior: 'smooth' });
+}
+
+// Init
+carregarChecklist();
+</script>
+</body>
+</html>
